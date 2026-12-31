@@ -34,27 +34,20 @@ Do this one time for each Roku.
 
 1. Turn on the Roku and the TV.
 2. Make sure the Roku is on your home network (Wi-Fi or wired).
-3. From the Roku home screen, press the Home button on the remote 5 times. Wait about one second between presses.
-4. Press Up once. Wait about one second.
-5. Press Right once. Wait about one second.
-6. Press Down once. Wait about one second.
-7. Press Left once. Wait about one second.
-8. Press Up once. Wait about one second.
-9. A hidden menu opens. This is not the Developer Settings screen yet.
-10. The top line is often "Cycle Trick Play". Do not press OK on it.
-11. Press Down until "Developer settings" or "Development settings" is highlighted.
-12. Press OK.
-13. The Developer Settings screen opens.
-
-If you do not see "Developer settings", press Home and repeat the button presses more slowly. Some Roku models use this alternative sequence: Home 3 times, then Up 2 times. After that, scroll to "Developer settings" and press OK.
-14. Read the IP address on that screen. Write it down. This is your Roku IP address.
-15. Choose "Enable installer and restart" (or the similar option on your screen).
-16. The Roku asks you to set a web server password. Type a password you can remember.
-17. Write that password down.
-18. Confirm the password.
-19. The Roku restarts. Wait until the home screen comes back.
-
-If a different screen opens, press Home and try again. Press the buttons slowly.
+3. From the Roku home screen, press Home three times.
+4. Press Up two times.
+5. Press Right once.
+6. Press Left once.
+7. Press Right once.
+8. Press Left once.
+9. Press Right once.
+10. The Developer Settings screen opens.
+11. Read the IP address on that screen. Write it down. This is your Roku IP address.
+12. Choose "Enable installer and restart" (or the similar option on your screen).
+13. The Roku asks you to set a web server password. Type a password you can remember.
+14. Write that password down.
+15. Confirm the password.
+16. The Roku restarts. Wait until the home screen comes back.
 
 Notes:
 
