@@ -955,7 +955,7 @@ sub renderSettings()
     addLabel(m.content, "Example address: http://homeassistant.local:8123", 60, 870, 1800, 36, "SmallSystemFont", m.DIM, "left")
     addLabel(m.content, "Live video needs an http:// address. Still pictures and controls work with http:// or https://.", 60, 908, 1800, 36, "SmallSystemFont", m.DIM, "left")
     addLabel(m.content, "Press OK on a row to type the address, type the token, or test the connection.", 60, 946, 1800, 36, "SmallSystemFont", m.DIM, "left")
-    addLabel(m.content, "Support: https://buymeacoffee.com/rwperkinsj4", 60, 984, 1800, 36, "SmallSystemFont", m.ACCENT, "left")
+    addLabel(m.content, "Support: https://buymeacoffee.com/rwperkinsj4    (Developer use only. No warranty.)", 60, 984, 1800, 36, "SmallSystemFont", m.ACCENT, "left")
 end sub
 
 ' ---------- Settings text entry ----------

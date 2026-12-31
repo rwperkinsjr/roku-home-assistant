@@ -2,6 +2,11 @@
 
 A small, local-only Home Assistant client for Roku devices.
 
+## Disclaimer
+
+This project is provided without warranty. It is for developers who want to
+learn how to connect a Roku device to Home Assistant. Use it at your own risk.
+
 This app runs on your own network. It talks to your Home Assistant server
 directly. It does not use any cloud service.
 

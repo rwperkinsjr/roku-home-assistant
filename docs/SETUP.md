@@ -1,5 +1,10 @@
 # Setup Guide
 
+## Disclaimer
+
+This project is provided without warranty. It is for developers who want to
+learn how to connect a Roku device to Home Assistant. Use it at your own risk.
+
 ## Put your Roku in developer mode
 
 1. On the Roku remote, press the Home button five times.
