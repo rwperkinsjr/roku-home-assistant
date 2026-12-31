@@ -812,7 +812,7 @@ sub closePicker(save as boolean)
     if save and m.pickerType = "cameras" then
         m.camList = []
         for each id in m.pickerCandidates
-            if m.pickerChecked[id] <> invalid then m.camList.push(id)
+            if m.pickerChecked[id] = true then m.camList.push(id)
         end for
         if m.camList.Count() = 0 then
             settingSet("cameras", "")
@@ -858,8 +858,8 @@ sub pickerOk()
     else if m.pickerType = "cameras" then
         if m.pickerCandidates.Count() > 0 then
             id = m.pickerCandidates[m.pickerSel]
-            if m.pickerChecked[id] <> invalid then
-                m.pickerChecked[id] = invalid
+            if m.pickerChecked[id] = true then
+                m.pickerChecked[id] = false
             else
                 m.pickerChecked[id] = true
             end if
@@ -887,7 +887,7 @@ sub renderPicker()
             if m.states[id] <> invalid then nm = fname(id)
             addLabel(m.content, nm, 70, y, 1500, 54, "MediumSystemFont", m.TEXT, "left")
             if m.pickerType = "cameras" then
-                if m.pickerChecked[id] <> invalid then
+                if m.pickerChecked[id] = true then
                     addLabel(m.content, "[x]", 1600, y, 200, 54, "MediumBoldSystemFont", m.GOOD, "right")
                 else
                     addLabel(m.content, "[ ]", 1600, y, 200, 54, "MediumSystemFont", m.MUTED, "right")
