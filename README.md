@@ -23,12 +23,17 @@ directly. It does not use any cloud service.
 
 ## Install on a Roku
 
+See `docs/SETUP.md` for full developer mode and upload steps.
+
+Short version:
+
 1. Put your Roku in developer mode.
 2. Zip the contents of this folder. The `manifest` file must be at the root
    of the zip.
-3. Open the Roku developer installer page in your browser.
-4. Install the zip file.
-5. Launch the "Home Assistant" channel.
+3. Open `http://ROKU_IP` in your browser.
+4. Sign in as `rokudev`.
+5. Upload the zip and click Install.
+6. Launch the "Home Assistant" channel.
 
 ## First setup
 
