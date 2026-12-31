@@ -45,6 +45,11 @@ Short version:
 Live video needs an `http://` address. Still pictures and controls work with
 `http://` or `https://`.
 
+## Support
+
+If this app helps you, you can buy me a coffee:
+https://buymeacoffee.com/rwperkinsj4
+
 ## Documentation
 
 See `docs/SETUP.md` for address and token steps.

@@ -30,6 +30,11 @@ You can also install from the command line:
 curl -s --digest -u rokudev:YOUR_PASSWORD -F mysubmit=Install -F archive=@roku-ha.zip http://ROKU_IP/plugin_install
 ```
 
+## Support
+
+If this app helps you, you can buy me a coffee:
+https://buymeacoffee.com/rwperkinsj4
+
 ## Home Assistant address
 
 Use the address of your Home Assistant server on your local network.
