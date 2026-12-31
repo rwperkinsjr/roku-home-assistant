@@ -11,19 +11,24 @@ Do this one time for each Roku.
 
 1. Turn on the Roku and the TV.
 2. Make sure the Roku is on your home network (Wi-Fi or wired).
-3. From the Roku home screen, press the Home button on the remote 5 times fast.
-4. Press Up once.
-5. Press Right once.
-6. Press Down once.
-7. Press Left once.
-8. Press Up once.
-9. A hidden "Developer Settings" screen opens.
-10. Read the IP address on that screen. Write it down. This is your Roku IP address.
-11. Choose "Enable installer and restart" (or the similar option on your screen).
-12. The Roku asks you to set a web server password. Type a password you can remember.
-13. Write that password down.
-14. Confirm the password.
-15. The Roku restarts. Wait until the home screen comes back.
+3. From the Roku home screen, press the Home button on the remote 5 times. Wait about one second between presses.
+4. Press Up once. Wait about one second.
+5. Press Right once. Wait about one second.
+6. Press Down once. Wait about one second.
+7. Press Left once. Wait about one second.
+8. Press Up once. Wait about one second.
+9. A hidden menu opens. It may show many options.
+10. Use the remote to highlight "Developer settings" or "Development settings".
+11. Press OK.
+12. The Developer Settings screen opens.
+13. Read the IP address on that screen. Write it down. This is your Roku IP address.
+14. Choose "Enable installer and restart" (or the similar option on your screen).
+15. The Roku asks you to set a web server password. Type a password you can remember.
+16. Write that password down.
+17. Confirm the password.
+18. The Roku restarts. Wait until the home screen comes back.
+
+If a different screen opens, press Home and try again. Press the buttons slowly.
 
 Notes:
 
