@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="HttpTask" extends="Task">
+    <interface>
+        <field id="url" type="string" />
+        <field id="token" type="string" value="" />
+        <field id="method" type="string" value="GET" />
+        <field id="body" type="string" value="" />
+        <field id="filePath" type="string" value="" />
+        <field id="delPath" type="string" value="" />
+        <field id="result" type="string" />
+        <field id="error" type="string" />
+        <field id="done" type="boolean" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/ha.brs" />
+    <script type="text/brightscript" uri="pkg:/components/HttpTask.brs" />
+</component>

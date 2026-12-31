@@ -1,0 +1,45 @@
+# Home Assistant for Roku
+
+A small, local-only Home Assistant client for Roku devices.
+
+This app runs on your own network. It talks to your Home Assistant server
+directly. It does not use any cloud service.
+
+## Features
+
+- Home page with thermostat, weather, people, and system status.
+- Lights page with on/off toggles.
+- Climate page.
+- Cameras page with live video.
+- Settings page for address, token, and page choices.
+- 12 or 24 hour clock.
+- Dark, Blue, and Light themes.
+
+## Requirements
+
+- A Roku device in developer mode.
+- A Home Assistant server on your local network.
+- A long-lived access token from Home Assistant.
+
+## Install on a Roku
+
+1. Put your Roku in developer mode.
+2. Zip the contents of this folder. The `manifest` file must be at the root
+   of the zip.
+3. Open the Roku developer installer page in your browser.
+4. Install the zip file.
+5. Launch the "Home Assistant" channel.
+
+## First setup
+
+1. Open the Settings tab.
+2. Enter your Home Assistant address. Use an `http://` address.
+3. Enter your long-lived access token.
+4. Choose Test connection. It should show Connected.
+
+Live video needs an `http://` address. Still pictures and controls work with
+`http://` or `https://`.
+
+## Documentation
+
+See `docs/SETUP.md` for address and token steps.
