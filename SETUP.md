@@ -17,11 +17,13 @@ Do this one time for each Roku.
 6. Press Down once. Wait about one second.
 7. Press Left once. Wait about one second.
 8. Press Up once. Wait about one second.
-9. A hidden menu opens. It may show many options. The top item may be "Cycle Trick Play" or similar.
-10. Do not press OK on the top item.
-11. Use the Down button to scroll to "Developer settings" or "Development settings".
+9. A hidden menu opens. This is not the Developer Settings screen yet.
+10. The top line is often "Cycle Trick Play". Do not press OK on it.
+11. Press Down until "Developer settings" or "Development settings" is highlighted.
 12. Press OK.
 13. The Developer Settings screen opens.
+
+If you do not see "Developer settings", press Home and repeat the button presses more slowly. Some Roku models use this alternative sequence: Home 3 times, then Up 2 times. After that, scroll to "Developer settings" and press OK.
 14. Read the IP address on that screen. Write it down. This is your Roku IP address.
 15. Choose "Enable installer and restart" (or the similar option on your screen).
 16. The Roku asks you to set a web server password. Type a password you can remember.
