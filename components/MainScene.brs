@@ -55,9 +55,12 @@ sub init()
     m.weatherId = settingGet("weather")
     camsStr = settingGet("cameras")
     m.camList = []
+    m.camNone = false
     m.timeFormat = settingGet("timeformat")
     if m.timeFormat = "" then m.timeFormat = "24"
-    if camsStr <> "" then
+    if camsStr = "none" then
+        m.camNone = true
+    else if camsStr <> "" then
         cur = ""
         for ci = 1 to Len(camsStr)
             ch = Mid(camsStr, ci, 1)
@@ -130,6 +133,15 @@ sub init()
 
     m.statesBusy = false
     m.svcBusy = false
+    m.svcQueue = []
+    m.expect = {}
+    m.expectDeadline = {}
+
+    m.syncTimer = CreateObject("roSGNode", "Timer")
+    m.syncTimer.duration = 2
+    m.syncTimer.repeat = false
+    m.syncTimer.ObserveField("fire", "onSyncTimer")
+    m.top.appendChild(m.syncTimer)
 
     m.statesTask = CreateObject("roSGNode", "HttpTask")
     m.statesTask.ObserveField("done", "onStatesDone")
@@ -157,6 +169,10 @@ sub init()
     m.camFile2 = ""
     m.camCur1 = ""
     m.camCur2 = ""
+    m.camEnt1 = ""
+    m.camEnt2 = ""
+    m.camReq1Ent = ""
+    m.camReq2Ent = ""
 
     m.top.setFocus(true)
     startTimer()
@@ -307,6 +323,17 @@ function camUrl(entity as string) as string
     return haBase() + "/api/camera_proxy/" + entity + "?ts=" + iStr(now.AsSeconds())
 end function
 
+function camCanStream(id as string) as boolean
+    item = m.states[id]
+    if item = invalid then return false
+    a = item.attributes
+    if a = invalid then return true
+    v = a.supported_features
+    if v = invalid then return true
+    sf = Int(Val(toStr(v)))
+    return (sf And 2) <> 0
+end function
+
 ' ---------- Network / refresh ----------
 
 sub requestStates()
@@ -362,7 +389,8 @@ sub onStatesDone()
         if dom = "light" or dom = "switch" then
             m.entities.push(id)
         else if dom = "camera" then
-            allCams.push(id)
+            ' Only cameras that can stream video belong on the Cameras page.
+            if camCanStream(id) then allCams.push(id)
         else if dom = "climate" then
             climateIds.push(id)
         else if dom = "weather" then
@@ -371,6 +399,32 @@ sub onStatesDone()
             m.people.push(id)
         end if
     end for
+    ' Keep optimistic toggle states until Home Assistant reports them.
+    expNow = CreateObject("roDateTime").AsSeconds()
+    expIds = []
+    for each eid in m.expect
+        expIds.push(eid)
+    end for
+    expWaiting = false
+    for each eid in expIds
+        item = m.states[eid]
+        expState = m.expect[eid]
+        dl = m.expectDeadline[eid]
+        if item = invalid then
+            m.expect.Delete(eid)
+            m.expectDeadline.Delete(eid)
+        else if toStr(item.state) = expState then
+            m.expect.Delete(eid)
+            m.expectDeadline.Delete(eid)
+        else if dl <> invalid and expNow >= dl then
+            m.expect.Delete(eid)
+            m.expectDeadline.Delete(eid)
+        else
+            item.state = expState
+            expWaiting = true
+        end if
+    end for
+
     ' Apply user selections (empty = auto-detect first).
     if m.thermostatId <> "" and m.states[m.thermostatId] <> invalid then
         m.climateId = m.thermostatId
@@ -382,10 +436,12 @@ sub onStatesDone()
     else
         if weatherIds.Count() > 0 then m.weatherId = weatherIds[0] else m.weatherId = ""
     end if
-    if m.camList.Count() > 0 then
+    if m.camNone then
+        m.cams = []
+    else if m.camList.Count() > 0 then
         m.cams = []
         for each c in m.camList
-            if m.states[c] <> invalid then m.cams.push(c)
+            if camCanStream(c) then m.cams.push(c)
         end for
         if m.cams.Count() = 0 then m.cams = allCams
     else
@@ -394,11 +450,20 @@ sub onStatesDone()
     now = CreateObject("roDateTime")
     now.ToLocalTime()
     m.lastUpdate = pad2(now.GetHours()) + ":" + pad2(now.GetMinutes()) + ":" + pad2(now.GetSeconds())
+    if expWaiting then
+        m.syncTimer.control = "stop"
+        m.syncTimer.control = "start"
+    end if
     if not m.keyboardActive then renderPage()
 end sub
 
 sub serviceCall(path as string, payload as dynamic)
-    if m.svcBusy then return
+    if m.svcBusy then
+        if m.svcQueue.Count() < 5 then
+            m.svcQueue.push({path: path, payload: payload})
+        end if
+        return
+    end if
     m.svcBusy = true
     m.serviceTask.done = false
     m.serviceTask.method = "POST"
@@ -411,6 +476,21 @@ end sub
 sub onServiceDone()
     if m.serviceTask.done <> true then return
     m.svcBusy = false
+    if m.serviceTask.error <> "" then
+        m.expect = {}
+        m.expectDeadline = {}
+        requestStates()
+    end if
+    if m.svcQueue.Count() > 0 then
+        nxt = m.svcQueue.Shift()
+        serviceCall(nxt.path, nxt.payload)
+        return
+    end if
+    m.syncTimer.control = "stop"
+    m.syncTimer.control = "start"
+end sub
+
+sub onSyncTimer()
     requestStates()
 end sub
 
@@ -437,9 +517,8 @@ end sub
 sub refreshCameraPosters()
     if m.page <> 1 then return
     if m.live then return
-    if m.camPoster1 = invalid or m.camPoster2 = invalid then return
-    requestCam1()
-    requestCam2()
+    if m.camPoster1 <> invalid then requestCam1()
+    if m.camPoster2 <> invalid then requestCam2()
 end sub
 
 sub requestCam1()
@@ -449,6 +528,7 @@ sub requestCam1()
     m.camBusy1 = true
     m.camSeq1 = m.camSeq1 + 1
     m.camFile1 = "tmp:/cam_1_" + iStr(m.camSeq1) + ".jpg"
+    m.camReq1Ent = ent
     m.camTask1.done = false
     m.camTask1.method = "FILE"
     m.camTask1.url = camUrl(ent)
@@ -463,6 +543,7 @@ sub onCam1Done()
     m.camBusy1 = false
     if m.camTask1.error <> "" then return
     m.camCur1 = m.camFile1
+    m.camEnt1 = m.camReq1Ent
     if m.page = 1 and m.camPoster1 <> invalid then
         m.camPoster1.uri = m.camCur1
     end if
@@ -475,6 +556,7 @@ sub requestCam2()
     m.camBusy2 = true
     m.camSeq2 = m.camSeq2 + 1
     m.camFile2 = "tmp:/cam_2_" + iStr(m.camSeq2) + ".jpg"
+    m.camReq2Ent = ent
     m.camTask2.done = false
     m.camTask2.method = "FILE"
     m.camTask2.url = camUrl(ent)
@@ -489,6 +571,7 @@ sub onCam2Done()
     m.camBusy2 = false
     if m.camTask2.error <> "" then return
     m.camCur2 = m.camFile2
+    m.camEnt2 = m.camReq2Ent
     if m.page = 1 and m.camPoster2 <> invalid then
         m.camPoster2.uri = m.camCur2
     end if
@@ -641,7 +724,11 @@ end sub
 sub renderCameras()
     total = m.cams.Count()
     if total = 0 then
-        addLabel(m.content, "No cameras found in Home Assistant.", 60, 200, 1800, 50, "MediumSystemFont", m.MUTED, "left")
+        if m.camNone then
+            addLabel(m.content, "No cameras selected in Settings.", 60, 200, 1800, 50, "MediumSystemFont", m.MUTED, "left")
+        else
+            addLabel(m.content, "No streaming cameras found in Home Assistant.", 60, 200, 1800, 50, "MediumSystemFont", m.MUTED, "left")
+        end if
         return
     end if
     if m.camSel < 0 or m.camSel >= total then m.camSel = 0
@@ -663,14 +750,17 @@ sub renderCameras()
     m.camPoster1.width = 880
     m.camPoster1.height = 495
     m.content.appendChild(m.camPoster1)
-    if m.camCur1 <> "" then m.camPoster1.uri = m.camCur1
+    if m.camCur1 <> "" and m.camEnt1 = camEntity(first) then m.camPoster1.uri = m.camCur1
 
-    m.camPoster2 = CreateObject("roSGNode", "Poster")
-    m.camPoster2.translation = [980, 220]
-    m.camPoster2.width = 880
-    m.camPoster2.height = 495
-    m.content.appendChild(m.camPoster2)
-    if m.camCur2 <> "" then m.camPoster2.uri = m.camCur2
+    m.camPoster2 = invalid
+    if first + 1 < total then
+        m.camPoster2 = CreateObject("roSGNode", "Poster")
+        m.camPoster2.translation = [980, 220]
+        m.camPoster2.width = 880
+        m.camPoster2.height = 495
+        m.content.appendChild(m.camPoster2)
+        if m.camCur2 <> "" and m.camEnt2 = camEntity(first + 1) then m.camPoster2.uri = m.camCur2
+    end if
 
     addLabel(m.content, "Still pictures refresh every 5 seconds. Press OK to watch " + camName(m.camSel) + " live.", 60, 740, 1800, 40, "SmallSystemFont", m.MUTED, "left")
 
@@ -797,8 +887,16 @@ sub openPicker(ptype as string)
     else if ptype = "cameras" then
         for each item in m.stateList
             id = toStr(item.entity_id)
-            if domainOf(id) = "camera" then
+            if domainOf(id) = "camera" and camCanStream(id) then
                 m.pickerCandidates.push(id)
+            end if
+        end for
+        for each id in m.pickerCandidates
+            if m.camNone then
+                m.pickerChecked[id] = false
+            else if m.camList.Count() = 0 then
+                m.pickerChecked[id] = true
+            else
                 for each c in m.camList
                     if c = id then m.pickerChecked[id] = true
                 end for
@@ -815,7 +913,8 @@ sub closePicker(save as boolean)
             if m.pickerChecked[id] = true then m.camList.push(id)
         end for
         if m.camList.Count() = 0 then
-            settingSet("cameras", "")
+            settingSet("cameras", "none")
+            m.camNone = true
         else
             cs = ""
             for ci = 0 to m.camList.Count() - 1
@@ -823,6 +922,7 @@ sub closePicker(save as boolean)
                 cs = cs + m.camList[ci]
             end for
             settingSet("cameras", cs)
+            m.camNone = false
         end if
     end if
     if save and m.pickerType = "thermostat" then
@@ -924,7 +1024,11 @@ sub renderSettings()
         if m.states[m.weatherId] <> invalid then wname = fname(m.weatherId) else wname = m.weatherId
     end if
     cname = "(all cameras)"
-    if m.camList.Count() > 0 then cname = iStr(m.camList.Count()) + " selected"
+    if m.camNone then
+        cname = "(none)"
+    else if m.camList.Count() > 0 then
+        cname = iStr(m.camList.Count()) + " selected"
+    end if
     tfname = "24 hour"
     if m.timeFormat = "12" then tfname = "12 hour"
     thname = "Dark"
@@ -1160,14 +1264,23 @@ sub toggleSelected()
     id = m.entities[m.sel]
     dom = domainOf(id)
     if dom = "" then return
-    serviceCall("/api/services/" + dom + "/toggle", {entity_id: id})
-    if m.states[id] <> invalid then
-        cur = toStr(m.states[id].state)
-        if cur = "on" then
-            m.states[id].state = "off"
-        else if cur = "off" then
-            m.states[id].state = "on"
+    cur = st(id)
+    newState = ""
+    if cur = "on" then newState = "off"
+    if cur = "off" then newState = "on"
+    svc = "/api/services/" + dom + "/toggle"
+    if newState <> "" then
+        m.expect[id] = newState
+        m.expectDeadline[id] = CreateObject("roDateTime").AsSeconds() + 12
+        if newState = "on" then
+            svc = "/api/services/" + dom + "/turn_on"
+        else
+            svc = "/api/services/" + dom + "/turn_off"
         end if
+    end if
+    serviceCall(svc, {entity_id: id})
+    if m.states[id] <> invalid and newState <> "" then
+        m.states[id].state = newState
     end if
     if m.page = 2 then renderPage()
 end sub
